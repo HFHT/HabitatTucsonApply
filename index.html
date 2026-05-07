@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="/HFHT-HomeRepair.png" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="apple-touch-icon" href="/HFHT-HomeRepair.png" />
+  <link rel="apple-touch-startup-image" href="HFHT-HomeRepair.png">
+  <link rel="apple-touch-icon" href="HFHT-HomeRepair.png" />
+  <!-- <link rel="apple-touch-icon-precomposed" sizes="128x128" href="habitat-inventory.png"> -->
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="shortcut icon" sizes="196x196" href="HFHT-HomeRepair.png">
+  <link rel="shortcut icon" sizes="128x128" href="HFHT-HomeRepair.png">
+
+  <!-- <meta name="theme-color" content="#000000" /> -->
+  <meta name="author" content="Habitat Tucson Volunteer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Habitat for Humanity Tucson Apply">
+  <title>HFHT Register & Apply</title>
+</head>
+
+<body>
+  <div id="root">
+    <p>Your web browser does not support JavaScript. Check your browser settings or update your web browser.</p>
+    <p>Do an internet (Google, Bing, etc) search for:</p>
+    <ul>
+      <li>finding and managing JavaScript Blocking in Browsers</li>
+    </ul>
+  </div>
+  <script>
+    (g => { var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__", m = document, b = window; b = b[c] || (b[c] = {}); var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams, u = () => h || (h = new Promise(async (f, n) => { await (a = m.createElement("script")); e.set("libraries", [...r] + ""); for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]); e.set("callback", c + ".maps." + q); a.src = `https://maps.${c}apis.com/maps/api/js?` + e; d[q] = f; a.onerror = () => h = n(Error(p + " could not load.")); a.nonce = m.querySelector("script[nonce]")?.nonce || ""; m.head.append(a) })); d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)) })({
+      key: "AIzaSyBlaLkYq-YAJECTBOoiW8qzfLB25T2H0TQ",
+      v: "weekly",
+    });
+  </script>
+  <script>
+    if (typeof fetch === 'function') {
+      document.getElementById('root').innerHTML = 'Loading...'
+    } else {
+      document.getElementById('root').innerHTML = '<p>Your web browser is too old to use this application. Please upgrade your browser and try again.</p><p>Do an internet (Google, Bing, etc) search for:</p><ul><li>check if your browser version is up to date</li></ul>'
+      window.stop()
+    }
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+
+</body>
+
+</html>

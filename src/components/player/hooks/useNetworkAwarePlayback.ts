@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MutableRefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { VimeoPlayer } from '../types';
 
 /** Options for {@link useNetworkAwarePlayback}. */
@@ -8,9 +8,9 @@ export interface NetworkAwarePlaybackOptions {
   /** Whether the user has actually started watching. */
   started: boolean;
   /** Ref pointing at the live Vimeo player. */
-  playerRef: MutableRefObject<VimeoPlayer | null>;
+  playerRef: RefObject<VimeoPlayer | null>;
   /** Ref tracking whether the video has already been completed. */
-  completedRef: MutableRefObject<boolean>;
+  completedRef: RefObject<boolean>;
   /** Persist current progress immediately. */
   flushProgress: () => void;
   /** Clear any transient error UI. */
@@ -50,9 +50,7 @@ export function useNetworkAwarePlayback({
         .getPaused()
         .then((paused) => {
           wasPlayingBeforeOfflineRef.current = !paused;
-          if (!paused) {
-            player.pause().catch(() => {});
-          }
+          if (!paused) player.pause().catch(() => {});
         })
         .catch(() => {});
       return;

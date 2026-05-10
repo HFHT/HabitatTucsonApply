@@ -1,16 +1,25 @@
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
-import { useState, useCallback, type JSX } from 'react';
+import { lazy, Suspense, useState, useCallback, useMemo, type JSX } from 'react';
 import { useLocalStorage } from '@mantine/hooks';
-import { Stack } from '@mantine/core';
-import { RegisterUser } from './components/register/RegisterUser';
-import LoginUser from './components/login/LoginUser';
-import { PrimaryInfoForm } from './components/profile/PrimaryInfoForm';
-import { VimeoGatedPlayer } from './components/player/VimeoGatedPlayer';
+import { Skeleton, Stack } from '@mantine/core';
+// import { RegisterUser } from './components/register/RegisterUser';
+// import LoginUser from './components/login/LoginUser';
+// import { PrimaryInfoForm } from './components/profile/PrimaryInfoForm';
+// import { VimeoGatedPlayer } from './components/player/VimeoGatedPlayer';
 import { ProgressSteps } from './components/progress/ProgressSteps';
 import type { RegisteredUser } from './types/user';
 import type { ProgressStep } from './components/progress/types/progress';
 import { updateProgress } from './components/progress/services/progressService';
+
+
+const RegisterUser = lazy(() => import('./components/register/RegisterUser').then(m => ({ default: m.RegisterUser })));
+const LoginUser = lazy(() => import('./components/login/LoginUser'));
+const PrimaryInfoForm = lazy(() => import('./components/profile/PrimaryInfoForm').then(m => ({ default: m.PrimaryInfoForm })));
+const VimeoGatedPlayer = lazy(() => import('./components/player/VimeoGatedPlayer').then(m => ({ default: m.VimeoGatedPlayer })));
+
+
+// ...
 
 /** Visible auth view when no authenticated user is present. */
 type AuthView = 'register' | 'login';
@@ -22,7 +31,7 @@ type FlowType = 'register' | 'signIn';
 const REGISTER_STEPS = ['Register', 'Profile', 'Watch Video', 'Watched', 'Download App'];
 
 /** Step labels for a returning, signing-in user. */
-const SIGN_IN_STEPS = ['Sign-in', 'Review', 'Watch Video', 'Watched', 'Download App'];
+const SIGN_IN_STEPS = ['Sign-in', 'Profile', 'Watch Video', 'Watched', 'Download App'];
 
 /**
  * Root application component.
@@ -50,6 +59,18 @@ export default function App(): JSX.Element {
 
   const [authView, setAuthView] = useState<AuthView>('register');
   const [showProfileForm, setShowProfileForm] = useState<boolean>(false);
+
+  /**
+   * Whether `?debug` is present in the URL query string. When `true`,
+   * child components (e.g. `RegisterUser`, `VimeoGatedPlayer`) render
+   * additional debug affordances.
+   *
+   * @type {boolean}
+   */
+  const debug: boolean = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).has('debug');
+  }, []);
 
   /**
    * Fires `POST /auth/updateProgress` for the supplied user and step.
@@ -171,7 +192,8 @@ export default function App(): JSX.Element {
   const renderContent = (): JSX.Element => {
     if (!hasValidUser) {
       return authView === 'register' ? (
-        <RegisterUser debug
+        <RegisterUser
+          debug={debug}
           onRegistered={handleAuthenticated}
           onSignInClick={() => setAuthView('login')}
         />
@@ -201,9 +223,9 @@ export default function App(): JSX.Element {
           'https://vimeo.com/1166414018/f02805b0d6?fl=pl&fe=cm',
           'https://vimeo.com/1166414018/f02805b0d6?fl=pl&fe=cm', // TODO: replace with Spanish video URL
         ]}
-        applicationUrl='/application.pdf'
-        applicationFileName='application.pdf'
-        debug={true}
+        applicationUrl='https://hosfiles.blob.core.windows.net/website/fillable-form.pdf?<sas>&rscd=attachment; filename="fillable-form.pdf"'
+        applicationFileName='fillable-form.pdf'
+        debug={debug}
         onDownloaded={handleAppDownloaded}
         onComplete={handleVideoWatched}
       />
@@ -222,7 +244,10 @@ export default function App(): JSX.Element {
       <Stack gap="xl" w="100%" maw={960} mt="md">
         <ProgressSteps steps={steps} currentStep={currentStep} />
         <div style={{ display: 'grid', placeItems: 'center' }}>
-          {renderContent()}
+          <Suspense fallback={<Skeleton height={308} width={345}/>}>
+            {renderContent()}
+          </Suspense>
+          {/* {renderContent()} */}
         </div>
       </Stack>
     </div>

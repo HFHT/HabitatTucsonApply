@@ -1,6 +1,8 @@
+
 import { useEffect, useRef, useState, type JSX } from 'react';
 import { Box, Input, Text } from '@mantine/core';
 import type { PrimaryAddress } from '../../types/user';
+import { loadGoogleMaps } from './lib/googleMapsLoader';
 
 declare global {
   interface Window {
@@ -17,29 +19,6 @@ declare global {
   }
 }
 
-let mapsLoader: Promise<void> | null = null;
-
-/**
- * Lazily loads the Google Maps JavaScript API (Places library).
- *
- * @param {string} apiKey - The Google Maps API key.
- * @returns {Promise<void>} Resolves once the API script is loaded.
- */
-function loadGoogleMaps(apiKey: string): Promise<void> {
-  if (window.google?.maps) return Promise.resolve();
-  if (mapsLoader) return mapsLoader;
-  mapsLoader = new Promise<void>((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&v=weekly&libraries=places&loading=async`;
-    s.async = true;
-    s.defer = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error('Failed to load Google Maps.'));
-    document.head.appendChild(s);
-  });
-  return mapsLoader;
-}
-
 /**
  * Props for {@link GooglePlaceAutocomplete}.
  */
@@ -52,9 +31,6 @@ export interface GooglePlaceAutocompleteProps {
 
 /**
  * Mantine-styled wrapper around Google's new `PlaceAutocompleteElement`.
- *
- * Captures a {@link PrimaryAddress} payload that mirrors the relevant
- * fields of a `google.maps.places.Place`.
  *
  * @param {GooglePlaceAutocompleteProps} props - Component props.
  * @returns {JSX.Element} The rendered autocomplete control.
@@ -75,7 +51,11 @@ export function GooglePlaceAutocomplete({
 
     const init = async (): Promise<void> => {
       try {
-        await loadGoogleMaps(import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
+        await loadGoogleMaps({
+          key: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
+          v: 'weekly',
+          loading: 'async',
+        });
         if (cancelled) return;
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

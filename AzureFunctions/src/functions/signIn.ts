@@ -20,7 +20,10 @@ export async function signIn(
   context: InvocationContext
 ): Promise<HttpResponseInit> {
   try {
-    const { email } = (await request.json()) as { email?: string };
+    const { email, firstName } = (await request.json()) as {
+      email?: string;
+      firstName?: string;
+    };
 
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
       return {
@@ -28,6 +31,14 @@ export async function signIn(
         jsonBody: { success: false, message: 'A valid email address is required.' },
       };
     }
+
+    const trimmedFirstName = (firstName ?? '').trim();
+    // if (!trimmedFirstName) {
+    //   return {
+    //     status: 400,
+    //     jsonBody: { success: false, message: 'First name is required.' },
+    //   };
+    // }
 
     const normalizedEmail = email.toLowerCase().trim();
     const users = await getRegisteredUsersCollection();
@@ -44,8 +55,11 @@ export async function signIn(
       };
     }
 
-    const { verificationId, expiresAt } = await sendVerificationEmail(normalizedEmail);
-
+    const { verificationId, expiresAt } = await sendVerificationEmail(
+      email,
+      trimmedFirstName
+    );
+    
     return {
       status: 200,
       jsonBody: {

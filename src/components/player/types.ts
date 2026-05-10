@@ -1,22 +1,29 @@
 import type Player from '@vimeo/player';
 
+/** Viewer language selection. */
+export type Language = 'en' | 'es';
+
 /** Props exposed by the `<VimeoGatedPlayer />` component. */
 export interface VimeoGatedPlayerProps {
-  /** Two-element tuple: [englishVideoId, spanishVideoId]. 
-   * The Vimeo video ID (e.g. 76979871) or full Vimeo URL.
-  */
+  /**
+   * Two-element tuple: `[englishVideoId, spanishVideoId]`.
+   * Each entry is a numeric Vimeo video id (e.g. `76979871`) or a full URL.
+   */
   videoIds: [string | number, string | number];
   /** Fired once when the user has watched the entire video. */
   onComplete?: () => void;
-  /** Fired once when the user has pressed the download button. */
+  /** Fired once when the user presses the download button. */
   onDownloaded?: () => void;
-  /** URL to the application file users can download after completing the video. */
+  /** URL to the application file users can download after completing. */
   applicationUrl?: string;
   /** Filename suggested when downloading the application. */
   applicationFileName?: string;
-  /** Number of seconds to jump back when the rewind button is pressed. */
+  /** Number of seconds the rewind button jumps back. */
   rewindSeconds?: number;
-  /** When true, start playback 1 minute from the end of the video (for testing). */
+  /**
+   * When true (and in dev), exposes a "Skip to End" button for testing.
+   * Has no effect in production builds.
+   */
   debug?: boolean;
 }
 

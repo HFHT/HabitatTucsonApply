@@ -2,28 +2,35 @@ import Player from '@vimeo/player';
 import type { VimeoErrorEvent, VimeoPlayer, VimeoTimeEvent } from '../types';
 
 /**
+ * Discriminated source for a Vimeo player. The SDK accepts either a numeric
+ * video id or a Vimeo URL — `Player`'s public type signature is overly strict
+ * about URL shape, so we cast at this boundary.
+ */
+type VimeoSource = { id: number } | { url: string };
+
+/**
  * Construct a Vimeo player attached to the given container element.
  *
- * When `withControls` is `false` (the default), the player is rendered
- * without native controls / keyboard / PiP — the gated-playback case.
- *
- * When `withControls` is `true`, the full Vimeo control bar is shown so
- * the viewer can scrub, fast-forward, rewind, and change playback speed.
- * This is used once the video has been completed (in this session or a
- * prior one) so re-watching is unrestricted.
- *
  * @param {HTMLElement} container - Element that will host the iframe.
- * @param {string | number} videoId - Vimeo video id or URL.
+ * @param {string | number} videoId - Numeric video id, numeric string, or full Vimeo URL.
  * @param {boolean} [withControls=false] - Enable native Vimeo controls.
- * @returns {VimeoPlayer} The new player instance.
+ * @returns {VimeoPlayer}
  */
 export function createVimeoPlayer(
   container: HTMLElement,
   videoId: string | number,
   withControls: boolean = false
 ): VimeoPlayer {
+  // Treat numeric inputs (number or numeric string) as `id`, everything else
+  // as a `url`. The runtime SDK accepts plain strings for `url` even though
+  // its types insist on a branded `VimeoUrl` template literal.
+  const source: VimeoSource =
+    typeof videoId === 'number' || /^\d+$/.test(videoId)
+      ? { id: Number(videoId) }
+      : { url: videoId };
+
   return new Player(container, {
-    id: videoId as number,
+    ...source,
     controls: withControls,
     autoplay: false,
     muted: false,
@@ -34,7 +41,7 @@ export function createVimeoPlayer(
     title: false,
     byline: false,
     portrait: false,
-  });
+  } as ConstructorParameters<typeof Player>[1]);
 }
 
 /** Set of handlers wired by {@link attachPlayerEventHandlers}. */
@@ -50,12 +57,11 @@ export interface PlayerEventHandlers {
 }
 
 /**
- * Wire event handlers onto a Vimeo player and return a cleanup function
- * that removes them.
+ * Wire event handlers onto a Vimeo player and return a cleanup function.
  *
- * @param {VimeoPlayer} player - The target player.
+ * @param {VimeoPlayer} player - Target player.
  * @param {PlayerEventHandlers} handlers - Event callbacks.
- * @returns {() => void} A cleanup function.
+ * @returns {() => void} Cleanup function.
  */
 export function attachPlayerEventHandlers(
   player: VimeoPlayer,
@@ -70,7 +76,7 @@ export function attachPlayerEventHandlers(
   player.on('bufferstart', handlers.onBufferStart);
   player.on('bufferend', handlers.onBufferEnd);
 
-  return () => {
+  return (): void => {
     player.off('timeupdate', handlers.onTimeUpdate);
     player.off('seeked', handlers.onSeeked);
     player.off('ended', handlers.onEnded);
@@ -85,10 +91,10 @@ export function attachPlayerEventHandlers(
 /**
  * Safely seek a player to a target second, clamped to `[0, duration - 1]`.
  *
- * @param {VimeoPlayer} player - The target player.
- * @param {number} target - Desired playback time in seconds.
- * @param {number} [knownDuration] - Cached duration to avoid an extra round-trip.
- * @returns {Promise<number>} The seconds the player was actually seeked to.
+ * @param {VimeoPlayer} player - Target player.
+ * @param {number} target - Desired playback time (seconds).
+ * @param {number} [knownDuration] - Cached duration to skip a round-trip.
+ * @returns {Promise<number>} Seconds the player was actually seeked to.
  */
 export async function safeSeek(
   player: VimeoPlayer,

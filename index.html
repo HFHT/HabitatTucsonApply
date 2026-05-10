@@ -3,50 +3,216 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="/HFHT-HomeRepair.png" />
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="apple-touch-icon" href="/HFHT-HomeRepair.png" />
-  <link rel="apple-touch-startup-image" href="HFHT-HomeRepair.png">
-  <link rel="apple-touch-icon" href="HFHT-HomeRepair.png" />
-  <!-- <link rel="apple-touch-icon-precomposed" sizes="128x128" href="habitat-inventory.png"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="shortcut icon" sizes="196x196" href="HFHT-HomeRepair.png">
-  <link rel="shortcut icon" sizes="128x128" href="HFHT-HomeRepair.png">
+  <!-- Web App Manifest (REQUIRED for Android home screen icon) -->
+  <link rel="manifest" href="/manifest.webmanifest" />
 
-  <!-- <meta name="theme-color" content="#000000" /> -->
-  <meta name="author" content="Habitat Tucson Volunteer">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Habitat for Humanity Tucson Apply">
+  <!-- Theme color (supports light/dark mode) -->
+  <meta name="theme-color" content="#0072CE" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#003B5C" media="(prefers-color-scheme: dark)" />
+
+  <!-- Browser tab favicon -->
+  <link rel="icon" type="image/png" href="/HFHT-HomeRepair.png" />
+
+  <!-- iOS specific icons -->
+  <link rel="apple-touch-icon" href="/HFHT-HomeRepair-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/HFHT-HomeRepair-180.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="/HFHT-HomeRepair-167.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/HFHT-HomeRepair-152.png" />
+  <link rel="apple-touch-icon" sizes="120x120" href="/HFHT-HomeRepair-120.png" />
+
+  <!-- iOS PWA settings -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HFHT Apply" />
+
+  <!-- Android (legacy fallback) -->
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- SEO -->
+  <meta name="author" content="Habitat Tucson Volunteer" />
+  <meta name="description" content="Habitat for Humanity Tucson - Register and apply for homeownership programs." />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="HFHT Register & Apply" />
+  <meta property="og:description"
+    content="Habitat for Humanity Tucson - Register and apply for homeownership programs." />
+  <meta property="og:image" content="/HFHT-HomeRepair-192.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="HFHT Register & Apply" />
+  <meta name="twitter:description"
+    content="Habitat for Humanity Tucson - Register and apply for homeownership programs." />
+
   <title>HFHT Register & Apply</title>
+
+  <!--
+  Warm up connections to Vimeo's CDNs so the player iframe, its JS bundle,
+  thumbnails, and video segments start downloading on already-open TCP/TLS
+  sockets. This shaves hundreds of milliseconds off `playerReady` on mobile.
+
+  `crossorigin` is required on preconnects whose responses we read with CORS
+  (scripts, fetch). Browsers ignore unknown hints, so this is safe everywhere.
+-->
+  <link rel="preconnect" href="https://player.vimeo.com" crossorigin />
+  <link rel="preconnect" href="https://f.vimeocdn.com" crossorigin />
+  <link rel="preconnect" href="https://i.vimeocdn.com" crossorigin />
+  <link rel="preconnect" href="https://fresnel.vimeocdn.com" crossorigin />
+  <link rel="preconnect" href="https://vod-adaptive-ak.vimeocdn.com" crossorigin />
+  <link rel="preconnect" href="https://vimeo.com" crossorigin />
+  <link rel="preconnect" href="https://arclight.vimeo.com" crossorigin />
+
+  <!-- DNS-only fallback for older browsers / less-critical hosts -->
+  <link rel="dns-prefetch" href="https://player.vimeo.com" />
+  <link rel="dns-prefetch" href="https://f.vimeocdn.com" />
+  <link rel="dns-prefetch" href="https://i.vimeocdn.com" />
+  <link rel="dns-prefetch" href="https://fresnel.vimeocdn.com" />
+  <link rel="dns-prefetch" href="https://vod-adaptive-ak.vimeocdn.com" />
+  <link rel="dns-prefetch" href="https://vimeo.com" />
+  <link rel="dns-prefetch" href="https://arclight.vimeo.com" />
+
+  <!--
+    Set the Mantine color scheme synchronously to avoid a flash of the
+    wrong theme on first paint. Mantine reads this attribute on <html>.
+  -->
+  <script>
+    (function () {
+      try {
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute(
+          'data-mantine-color-scheme',
+          dark ? 'dark' : 'light'
+        );
+      } catch (_) { /* no-op */ }
+    })();
+  </script>
+
+  <!-- Minimal styling for the pre-React fallback screens. -->
+  <style>
+    .pre-react-fallback {
+      padding: 1.25rem;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      max-width: 44rem;
+      margin: auto;
+      line-height: 1.5;
+    }
+
+    .pre-react-fallback h1 {
+      color: #003B5C;
+    }
+
+    .pre-react-fallback h2 {
+      font-size: 1.1rem;
+      margin-top: 1.25rem;
+    }
+
+    .pre-react-fallback li {
+      margin-bottom: .5rem;
+    }
+
+    .pre-react-fallback button {
+      padding: .6rem 1.2rem;
+      font-size: 1rem;
+      cursor: pointer;
+      background: #0072CE;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+    }
+  </style>
 </head>
 
 <body>
   <div id="root">
-    <p>Your web browser does not support JavaScript. Check your browser settings or update your web browser.</p>
-    <p>Do an internet (Google, Bing, etc) search for:</p>
-    <ul>
-      <li>finding and managing JavaScript Blocking in Browsers</li>
-    </ul>
+    <p style="padding:1rem;font-family:system-ui,sans-serif;">Loading…</p>
   </div>
-  <script>
-    (g => { var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__", m = document, b = window; b = b[c] || (b[c] = {}); var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams, u = () => h || (h = new Promise(async (f, n) => { await (a = m.createElement("script")); e.set("libraries", [...r] + ""); for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]); e.set("callback", c + ".maps." + q); a.src = `https://maps.${c}apis.com/maps/api/js?` + e; d[q] = f; a.onerror = () => h = n(Error(p + " could not load.")); a.nonce = m.querySelector("script[nonce]")?.nonce || ""; m.head.append(a) })); d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)) })({
-      key: "AIzaSyBlaLkYq-YAJECTBOoiW8qzfLB25T2H0TQ",
-      v: "weekly",
-    });
-  </script>
-  <script>
-    if (typeof fetch === 'function') {
-      document.getElementById('root').innerHTML = 'Loading...'
-    } else {
-      document.getElementById('root').innerHTML = '<p>Your web browser is too old to use this application. Please upgrade your browser and try again.</p><p>Do an internet (Google, Bing, etc) search for:</p><ul><li>check if your browser version is up to date</li></ul>'
-      window.stop()
-    }
-  </script>
-  <script type="module" src="/src/main.tsx"></script>
 
+  <!-- Fallback for users with JavaScript disabled -->
+  <noscript>
+    <div class="pre-react-fallback">
+      <h1>JavaScript Required</h1>
+      <p>Your web browser does not have JavaScript enabled. This application requires JavaScript to function.</p>
+      <p>Please check your browser settings to enable JavaScript, or do an internet search for:</p>
+      <ul>
+        <li>"how to enable JavaScript in [your browser name]"</li>
+      </ul>
+    </div>
+  </noscript>
+
+  <!--
+    Modern-browser feature check.
+
+    This MUST run before the <script type="module"> below. If the browser
+    cannot parse modern syntax (optional chaining, async/await, nullish
+    coalescing) the module script will fail with a silent SyntaxError and
+    the user will see a blank page. We catch that case here and render a
+    helpful upgrade message instead.
+
+    Vimeo-specific compatibility checks have been moved into the React
+    `VimeoGatedPlayer` component so they only run when (and if) the user
+    actually reaches the video step. This keeps the critical-path payload
+    small for users on slow networks.
+  -->
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * Replace the page contents with a fallback message and prevent the
+       * React application module script from executing.
+       *
+       * @param {string} html - HTML to inject into #root.
+       * @returns {void}
+       */
+      function abortWithMessage(html) {
+        var root = document.getElementById('root');
+        if (root) root.innerHTML = html;
+        var moduleScript = document.querySelector('script[type="module"]');
+        if (moduleScript && moduleScript.parentNode) {
+          moduleScript.parentNode.removeChild(moduleScript);
+        }
+      }
+
+      try {
+        // Probe modern syntax: optional chaining, nullish coalescing, async fns.
+        new Function('return (async () => { const x = {}?.y ?? null; return x; })()')();
+
+        if (typeof fetch !== 'function' ||
+          typeof Promise === 'undefined' ||
+          typeof Symbol === 'undefined') {
+          throw new Error('Missing required APIs');
+        }
+      } catch (e) {
+        abortWithMessage(
+          '<div class="pre-react-fallback">' +
+          '<h1>Your browser is too old to use this application</h1>' +
+          '<p>The Habitat for Humanity Tucson application needs an up-to-date ' +
+          'browser to run safely.</p>' +
+          '<h2>What you can try:</h2>' +
+          '<ol>' +
+          '<li>Update your browser to the latest version of <strong>Chrome</strong>, ' +
+          '<strong>Firefox</strong>, <strong>Microsoft Edge</strong>, or ' +
+          '<strong>Safari</strong>, then reload this page.</li>' +
+          '<li>Update your phone, tablet, or computer\'s operating system from ' +
+          'its Settings app.</li>' +
+          '<li>If your device cannot be updated, try opening this page on a newer ' +
+          'device — a friend or family member\'s phone, or a computer at a Pima ' +
+          'County library, will usually work.</li>' +
+          '<li>If you opened this page from a link inside an app (such as Facebook ' +
+          'Messenger or Instagram), tap the menu and choose "Open in browser".</li>' +
+          '</ol>' +
+          '<p>If you cannot update your device, please contact Habitat for Humanity ' +
+          'Tucson — we can help you complete your application in person at our office.</p>' +
+          '<p><button onclick="location.reload()">Try Again</button></p>' +
+          '</div>'
+        );
+      }
+    })();
+  </script>
+
+  <!-- Application entry point -->
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 
 </html>

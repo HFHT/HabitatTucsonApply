@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <!-- Preconnect to external origins for faster resource loading -->
+  <link rel="preconnect" href="https://player.vimeo.com" />
+  <link rel="preconnect" href="https://i.vimeocdn.com" crossorigin />
+  <link rel="dns-prefetch" href="https://player.vimeo.com" />
+  <!-- <link rel="preconnect" href="https://maps.googleapis.com" />
+  <link rel="preconnect" href="https://maps.gstatic.com" crossorigin /> -->
+
+  <!-- Web App Manifest (REQUIRED for Android home screen icon) -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <!-- Theme color (supports light/dark mode) -->
+  <meta name="theme-color" content="#0072CE" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#003B5C" media="(prefers-color-scheme: dark)" />
+
+  <!-- Browser tab favicon -->
+  <link rel="icon" type="image/png" href="/HFHT-HomeRepair.png" />
+
+  <!-- iOS specific icons -->
+  <link rel="apple-touch-icon" href="/HFHT-HomeRepair-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/HFHT-HomeRepair-180.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="/HFHT-HomeRepair-167.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/HFHT-HomeRepair-152.png" />
+  <link rel="apple-touch-icon" sizes="120x120" href="/HFHT-HomeRepair-120.png" />
+
+  <!-- iOS PWA settings -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HFHT Apply" />
+
+  <!-- Android (legacy fallback) -->
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- SEO -->
+  <meta name="author" content="Habitat Tucson Volunteer" />
+  <meta name="description" content="Habitat for Humanity Tucson - Register and apply for homeownership programs." />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="HFHT Register & Apply" />
+  <meta property="og:description"
+    content="Habitat for Humanity Tucson - Register and apply for homeownership programs." />
+  <meta property="og:image" content="/HFHT-HomeRepair-192.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="HFHT Register & Apply" />
+  <meta name="twitter:description"
+    content="Habitat for Humanity Tucson - Register and apply for homeownership programs." />
+
+  <title>HFHT Register & Apply</title>
+
+  <!--
+    Pre-load the Vimeo Player SDK from the official CDN.
+    Using the official CDN URL is REQUIRED per Vimeo's TOS — do not self-host.
+    'async' lets the script load in the background without blocking page lifecycle events. 
+    The id and inline onerror flag let the capability check below detect a network failure
+    (e.g. blocked by firewall, ad-blocker, or DNS issue) without waiting for the timeout.
+  -->
+  <script async id="vimeo-sdk" src="https://player.vimeo.com/api/player.js" onerror="window.__vimeoSdkError = true;"
+    onload="window.__vimeoSdkLoaded = true;"></script>
+
+</head>
+
+<body>
+  <div id="root">
+    <p>Loading...</p>
+  </div>
+
+  <!-- Fallback for users with JavaScript disabled -->
+  <noscript>
+    <div style="padding: 1rem; font-family: sans-serif;">
+      <h1>JavaScript Required</h1>
+      <p>Your web browser does not have JavaScript enabled. This application requires JavaScript to function.</p>
+      <p>Please check your browser settings to enable JavaScript, or do an internet search for:</p>
+      <ul>
+        <li>"how to enable JavaScript in [your browser name]"</li>
+      </ul>
+    </div>
+  </noscript>
+
+  <!-- Browser + Vimeo capability check (must run before module script) -->
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * Maximum time (in milliseconds) to wait for the Vimeo Player SDK to load.
+       * Accommodates slow mobile networks (3G, congested Wi-Fi, etc.).
+       * @type {number}
+       */
+      var VIMEO_LOAD_TIMEOUT_MS = 15000;
+
+      /**
+       * Polling interval (in milliseconds) used while waiting for the Vimeo SDK
+       * to attach `window.Vimeo.Player`.
+       * @type {number}
+       */
+      var VIMEO_POLL_INTERVAL_MS = 100;
+
+      /**
+       * Replace the page contents with an error block and prevent the React
+       * application module script from executing.
+       *
+       * @param {string} html - HTML markup to inject into #root.
+       * @returns {void}
+       */
+      function abortWithMessage(html) {
+        var root = document.getElementById('root');
+        if (root) root.innerHTML = html;
+        var moduleScript = document.querySelector('script[type="module"]');
+        if (moduleScript) moduleScript.parentNode.removeChild(moduleScript);
+      }
+
+      /**
+       * Build the shared "what to do next" footer that appears under every
+       * Vimeo error screen. Provides a reload button and an offline fallback
+       * (visiting/calling the Habitat for Humanity Tucson office) so applicants
+       * are never left without a path forward to watch the required
+       * homeownership orientation video.
+       *
+       * @returns {string} HTML markup for the footer.
+       */
+      function buildFooterHtml() {
+        return '' +
+          '<hr style="margin:1.5rem 0;border:none;border-top:1px solid #ccc;" />' +
+          '<h2 style="font-size:1.1rem;">Still stuck? We can help.</h2>' +
+          '<p>Watching the homeownership orientation video is a required step in your ' +
+          'Habitat for Humanity Tucson application. If none of the steps above work, ' +
+          'please contact us so we can help you complete this step another way ' +
+          '(for example, viewing the video in person at our office, or by sending ' +
+          'you a direct link).</p>' +
+          '<ul>' +
+          '<li><strong>Phone:</strong> Call the Habitat for Humanity Tucson Homeownership team during business hours.</li>' +
+          '<li><strong>Email:</strong> Reach out to the Homeownership program staff for assistance.</li>' +
+          '<li><strong>In person:</strong> Visit the Habitat Tucson office and ask to view the orientation video on-site.</li>' +
+          '</ul>' +
+          '<p style="margin-top:1.25rem;">' +
+          '<button onclick="location.reload()" ' +
+          'style="padding:.6rem 1.2rem;font-size:1rem;cursor:pointer;background:#0072CE;color:#fff;border:none;border-radius:4px;">' +
+          'Try Again' +
+          '</button>' +
+          '</p>';
+      }
+
+      /**
+       * Render a contextual, action-oriented error screen explaining why the
+       * Vimeo player could not be loaded for the homeownership orientation
+       * video, and what the applicant can do to move forward.
+       *
+       * @param {'blocked'|'timeout'|'incompatible'|'generic'} reason
+       *   The category of failure detected by the capability checks.
+       * @returns {void}
+       */
+      function showVimeoError(reason) {
+        /** @type {{ title: string, summary: string, steps: string[] }} */
+        var content;
+
+        switch (reason) {
+          case 'blocked':
+            content = {
+              title: "We couldn't load the homeownership video",
+              summary:
+                'The video player from Vimeo was blocked before it could load. ' +
+                "This usually isn't a problem with your device — something on the " +
+                'network or in your browser is preventing <code>player.vimeo.com</code> ' +
+                'from being reached.',
+              steps: [
+                'If you are on public, school, library, or workplace Wi-Fi, ' +
+                'try switching to your home Wi-Fi or your phone\'s mobile data, ' +
+                'then reload this page.',
+
+                'Turn off ad-blockers, privacy extensions, or "tracker blocking" ' +
+                'features (such as Brave Shields, uBlock Origin, AdGuard, or ' +
+                'Privacy Badger) for this site, then reload.',
+
+                'If your browser has a built-in VPN or "Secure DNS" turned on, ' +
+                'try turning it off temporarily and reload the page.',
+
+                'Try a different browser (Chrome, Firefox, Safari, or Edge), ' +
+                'or open this page on your phone using mobile data.',
+
+                'If you are on a work or school computer, ask your IT administrator ' +
+                'to allow access to <strong>player.vimeo.com</strong> and ' +
+                '<strong>vimeo.com</strong>.'
+              ]
+            };
+            break;
+
+          case 'timeout':
+            content = {
+              title: 'The homeownership video is taking too long to load',
+              summary:
+                'We waited ' + (VIMEO_LOAD_TIMEOUT_MS / 1000) +
+                ' seconds for the Vimeo player to download, but your internet ' +
+                'connection appears to be slow or unstable right now. The video ' +
+                'requires a steady connection to play.',
+              steps: [
+                'Move closer to your Wi-Fi router, or step outside to get a stronger ' +
+                'cellular signal, then tap "Try Again" below.',
+
+                'If you are on mobile data, try switching to Wi-Fi. If you are on ' +
+                'Wi-Fi, try switching to mobile data — sometimes one is much faster ' +
+                'than the other.',
+
+                'Close other apps, browser tabs, or devices that may be using your ' +
+                'internet connection (streaming, video calls, downloads, game consoles).',
+
+                'Turn airplane mode on for 10 seconds and then off again to reset ' +
+                'your phone\'s connection, then reload.',
+
+                'If your connection is consistently slow, try again later, or visit a ' +
+                'public Wi-Fi spot with stronger service such as a Pima County library ' +
+                'branch or a community center.'
+              ]
+            };
+            break;
+
+          case 'incompatible':
+            content = {
+              title: 'Your browser cannot play the homeownership video',
+              summary:
+                'The Vimeo player needs a few modern web features in order to play ' +
+                'video securely, and your current browser is missing one or more of ' +
+                'them. This usually means the browser or operating system is out of date.',
+              steps: [
+                'Update your browser to the latest version. On a phone, update the ' +
+                'app from the App Store (iPhone/iPad) or Play Store (Android).',
+
+                'If your device is older and cannot be updated, try opening this ' +
+                'page on a different device — a newer phone, tablet, or computer ' +
+                'will usually work.',
+
+                'Use a current version of <strong>Chrome</strong>, ' +
+                '<strong>Firefox</strong>, <strong>Microsoft Edge</strong>, ' +
+                'or <strong>Safari</strong>. Avoid built-in browsers inside ' +
+                'apps like Facebook or Instagram — open the link in a real ' +
+                'browser instead.',
+
+                'Make sure your device\'s operating system (iOS, Android, Windows, ' +
+                'or macOS) is updated, then reload this page.'
+              ]
+            };
+            break;
+
+          default: // 'generic'
+            content = {
+              title: 'The homeownership video did not start correctly',
+              summary:
+                'The Vimeo player downloaded, but it did not finish setting up. ' +
+                'This is usually a temporary problem and can be fixed by reloading.',
+              steps: [
+                'Tap the "Try Again" button below to reload the page.',
+
+                'If reloading does not help, fully close your browser app and ' +
+                'reopen it, then return to this page.',
+
+                'Clear your browser\'s cache for this site, or try opening the ' +
+                'page in a private / incognito window.',
+
+                'Try a different browser or device to rule out a problem with ' +
+                'the one you are currently using.'
+              ]
+            };
+        }
+
+        var stepsHtml = '<ol>' + content.steps.map(function (s) {
+          return '<li style="margin-bottom:.5rem;">' + s + '</li>';
+        }).join('') + '</ol>';
+
+        abortWithMessage(
+          '<div style="padding:1.25rem;font-family:sans-serif;max-width:44rem;margin:auto;line-height:1.5;">' +
+          '<h1 style="color:#003B5C;">' + content.title + '</h1>' +
+          '<p>' + content.summary + '</p>' +
+          '<h2 style="font-size:1.1rem;margin-top:1.25rem;">What you can try:</h2>' +
+          stepsHtml +
+          buildFooterHtml() +
+          '</div>'
+        );
+      }
+
+      // ---- 1. Modern-browser feature check ----
+      try {
+        new Function('return (async () => { const x = {}?.y ?? null; return x; })()')();
+        if (typeof fetch !== 'function' ||
+          typeof Promise === 'undefined' ||
+          typeof Symbol === 'undefined') {
+          throw new Error('Missing required APIs');
+        }
+      } catch (e) {
+        abortWithMessage(
+          '<div style="padding:1.25rem;font-family:sans-serif;max-width:44rem;margin:auto;line-height:1.5;">' +
+          '<h1 style="color:#003B5C;">Your browser is too old to use this application</h1>' +
+          '<p>The Habitat for Humanity Tucson application — including the required ' +
+          'homeownership orientation video — needs an up-to-date browser to run safely.</p>' +
+          '<h2 style="font-size:1.1rem;margin-top:1.25rem;">What you can try:</h2>' +
+          '<ol>' +
+          '<li style="margin-bottom:.5rem;">Update your browser to the latest version of ' +
+          '<strong>Chrome</strong>, <strong>Firefox</strong>, <strong>Microsoft Edge</strong>, ' +
+          'or <strong>Safari</strong>, then reload this page.</li>' +
+          '<li style="margin-bottom:.5rem;">Update your phone, tablet, or computer\'s ' +
+          'operating system from its Settings app.</li>' +
+          '<li style="margin-bottom:.5rem;">If your device cannot be updated, try opening ' +
+          'this page on a newer device — a friend or family member\'s phone, or a ' +
+          'computer at a Pima County library, will usually work.</li>' +
+          '<li style="margin-bottom:.5rem;">If you opened this page from a link inside ' +
+          'an app (such as Facebook Messenger or Instagram), tap the menu and choose ' +
+          '"Open in browser".</li>' +
+          '</ol>' +
+          '<p style="margin-top:1.25rem;">If you cannot update your device, please ' +
+          'contact Habitat for Humanity Tucson — we can help you complete the ' +
+          'orientation video step in person at our office.</p>' +
+          '<p><button onclick="location.reload()" ' +
+          'style="padding:.6rem 1.2rem;font-size:1rem;cursor:pointer;background:#0072CE;color:#fff;border:none;border-radius:4px;">' +
+          'Try Again</button></p>' +
+          '</div>'
+        );
+        return;
+      }
+
+      /**
+       * Verify the user's browser supports the web platform features that the
+       * Vimeo Player SDK depends on at runtime (cross-frame messaging, iframe
+       * embedding, and the iframe `sandbox` attribute used by the embed).
+       *
+       * @returns {boolean} `true` if the environment is compatible with Vimeo.
+       */
+      function isVimeoEnvironmentCompatible() {
+        if (typeof window.postMessage !== 'function') return false;
+        if (typeof window.addEventListener !== 'function') return false;
+
+        // Confirm iframes are supported and the `sandbox` attribute (used by Vimeo) is recognized.
+        try {
+          var probe = document.createElement('iframe');
+          if (!('contentWindow' in probe)) return false;
+          if (!('sandbox' in probe)) return false;
+        } catch (err) {
+          return false;
+        }
+
+        return true;
+      }
+
+      // ---- 2. Vimeo Player SDK availability check (with environment + timeout) ----
+      if (!isVimeoEnvironmentCompatible()) {
+        showVimeoError('incompatible');
+        return;
+      }
+
+      /**
+       * Wait up to {@link VIMEO_LOAD_TIMEOUT_MS} for the Vimeo Player SDK
+       * to attach itself to `window.Vimeo`. Resolves the appropriate error
+       * screen if the script fails to load, times out, or loads in an
+       * unusable state.
+       *
+       * @returns {void}
+       */
+      function waitForVimeo() {
+        // Fast-path: already loaded.
+        if (window.Vimeo && typeof window.Vimeo.Player === 'function') return;
+
+        // Fast-path: the inline `onerror` handler already flagged a load failure.
+        if (window.__vimeoSdkError === true) {
+          showVimeoError('blocked');
+          return;
+        }
+
+        var startedAt = Date.now();
+        var pollHandle = 0;
+        var timeoutHandle = 0;
+
+        /**
+         * Cancel both pending timers.
+         * @returns {void}
+         */
+        function clearTimers() {
+          if (pollHandle) clearInterval(pollHandle);
+          if (timeoutHandle) clearTimeout(timeoutHandle);
+        }
+
+        pollHandle = setInterval(function () {
+          if (window.Vimeo && typeof window.Vimeo.Player === 'function') {
+            clearTimers();
+            return; // SDK is ready — let the module script run.
+          }
+          if (window.__vimeoSdkError === true) {
+            clearTimers();
+            showVimeoError('blocked');
+            return;
+          }
+          if (Date.now() - startedAt >= VIMEO_LOAD_TIMEOUT_MS) {
+            clearTimers();
+            // If the script reports loaded but `Vimeo` is missing, treat as generic.
+            showVimeoError(window.__vimeoSdkLoaded ? 'generic' : 'timeout');
+          }
+        }, VIMEO_POLL_INTERVAL_MS);
+
+        // Hard cap as a safety net in case the polling interval is throttled
+        // (e.g. background tab on mobile Safari).
+        timeoutHandle = setTimeout(function () {
+          clearTimers();
+          if (window.Vimeo && typeof window.Vimeo.Player === 'function') return;
+          showVimeoError(window.__vimeoSdkError ? 'blocked'
+            : window.__vimeoSdkLoaded ? 'generic'
+              : 'timeout');
+        }, VIMEO_LOAD_TIMEOUT_MS + 250);
+      }
+      waitForVimeo();
+    })();
+  </script>
+
+  <!-- Application entry point -->
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

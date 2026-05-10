@@ -5,6 +5,16 @@ When the video completes the user can then download an application pdf file.
 All video controls are enabled for subsequent views of the video to allow the user to skip around.
 All information is persisted to localStorage and to a Mongo DB.
 
+## Structure
+
+AzureFunctions directory - contains the Azure Web Functions needed for backend web services, such as sending the
+code verification email, registering the user in Mongo DB, updating the user information and their progress through the 4 step process.
+
+Public directory - the files that the bundler needs to place in the web servers root directory
+
+src directory - the React components
+
+
 ## Todo
 No way to go back and edit profile information, perhaps making the progress bar interactive
 - if the step has been completed then enable a click handler for the step.
